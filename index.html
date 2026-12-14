@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#8fd3ff" />
+  <title>Wing It</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Top bar: coins and buttons -->
+  <div id="topbar" class="hidden">
+    <div class="pill coins-pill"><span class="coin"></span><span id="coinCount">0</span></div>
+    <div class="top-buttons">
+      <button class="round-btn" id="btnLevels" title="Levels" aria-label="Levels">
+        <svg viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2.2"/></svg>
+      </button>
+      <button class="round-btn" id="btnSound" title="Sound" aria-label="Sound on or off"></button>
+      <button class="round-btn" id="btnSettings" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Hub: progress, fly button and the three upgrade cards -->
+  <div id="hub" class="screen hidden">
+    <div class="hub-top">
+      <div class="level-title" id="hubLevelName">Ocean</div>
+      <div class="trip">
+        <div class="trip-track">
+          <div class="trip-fill" id="tripFill"></div>
+          <div class="trip-best" id="tripBest"><span>BEST</span></div>
+          <div class="trip-start">🏝️</div>
+          <div class="trip-end">🏁</div>
+        </div>
+        <div class="trip-text" id="tripText">Best 0 m of 5000 m</div>
+      </div>
+    </div>
+    <div class="hub-bottom">
+      <button class="fly-btn bouncy" id="btnFly">FLY!</button>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+
+  <!-- Flight HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-dist"><span id="hudDist">0</span><small>m</small></div>
+      <div class="hud-progress">
+        <div class="hp-track">
+          <div class="hp-best" id="hpBest"></div>
+          <div class="hp-plane" id="hpPlane">✈</div>
+          <div class="hp-end">🏁</div>
+        </div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="chip"><b>Height</b><span id="hudHeight">0</span> m</div>
+      <div class="chip"><b>Speed</b><span id="hudSpeed">0</span> km/h</div>
+      <div class="chip fuel-chip"><b>Fuel</b><div class="fuel-bar"><div id="fuelFill"></div></div></div>
+    </div>
+    <div class="hud-warn hidden" id="hudStall">STALL! Let go to dive</div>
+    <div class="hud-toast hidden" id="hudToast"></div>
+    <div class="hud-hint" id="hudHint">Hold to tilt up · Let go to tilt down</div>
+  </div>
+
+  <!-- Title screen with level picker -->
+  <div id="menu" class="screen">
+    <div class="menu-inner">
+      <h1 class="logo"><span>Wing</span> <span>It</span></h1>
+      <p class="tagline">Fly far. Upgrade. Fly farther.</p>
+      <div class="levels" id="levelList"></div>
+      <button class="big-btn bouncy" id="btnPlay">PLAY</button>
+    </div>
+  </div>
+
+  <!-- Results after each flight -->
+  <div id="results" class="modal hidden">
+    <div class="panel pop">
+      <div class="ribbon hidden" id="resRecord">NEW RECORD!</div>
+      <h2 id="resTitle">Splash!</h2>
+      <div class="res-row"><span>Distance</span><b id="resDist">0 m</b></div>
+      <div class="res-row"><span>Best</span><b id="resBest">0 m</b></div>
+      <div class="res-row coins-row"><span>Coins</span><b><span class="coin"></span> +<span id="resCoins">0</span></b></div>
+      <div class="res-note" id="resNote"></div>
+      <button class="big-btn bouncy" id="btnContinue">CONTINUE</button>
+    </div>
+  </div>
+
+  <!-- Level complete celebration -->
+  <div id="celebrate" class="modal hidden">
+    <div class="panel pop celebrate-panel">
+      <div class="trophy">🏆</div>
+      <h2>Level Complete!</h2>
+      <p id="celText">You reached Palm Haven!</p>
+      <div class="res-row coins-row"><span>Coins</span><b><span class="coin"></span> +<span id="celCoins">0</span></b></div>
+      <p class="small">Next: Desert (coming soon). You can keep flying here for fun and coins.</p>
+      <button class="big-btn bouncy" id="btnKeepFlying">KEEP FLYING</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings" class="modal hidden">
+    <div class="panel pop">
+      <h2>Settings</h2>
+      <button class="wide-btn" id="setSound">Sound: OFF</button>
+      <button class="wide-btn" id="setHelp">How to play</button>
+      <button class="wide-btn danger" id="setReset">Reset progress</button>
+      <div class="confirm hidden" id="resetConfirm">
+        <p>Delete all coins, upgrades and records?</p>
+        <div class="row">
+          <button class="wide-btn danger" id="resetYes">Yes, reset</button>
+          <button class="wide-btn" id="resetNo">No</button>
+        </div>
+      </div>
+      <button class="big-btn bouncy" id="setClose">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div id="help" class="modal hidden">
+    <div class="panel pop">
+      <h2>How to play</h2>
+      <ol class="help-list">
+        <li><b>Tap FLY!</b> The plane launches from the ramp.</li>
+        <li><b>Hold</b> the mouse, the space bar, or your finger to tilt <b>up</b>.</li>
+        <li><b>Let go</b> to tilt <b>down</b>.</li>
+        <li>Climbing too steeply makes you slow. Diving makes you fast. Fly in <b>smooth waves</b>.</li>
+        <li>The engine works until the fuel is empty. Then you glide.</li>
+        <li>Earn coins. Buy upgrades. Reach the far island!</li>
+      </ol>
+      <button class="big-btn bouncy" id="helpClose">GOT IT!</button>
+    </div>
+  </div>
+
+  <div id="sparkles"></div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/upgrades.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
